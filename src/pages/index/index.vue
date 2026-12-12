@@ -16,19 +16,13 @@
       <!-- #endif -->
     </wd-navbar>
 
-    <!-- 用户信息头部 -->
-    <UserHeader />
-    <!-- Banner 轮播图 -->
-    <HomeBanner />
     <!-- 菜单区域（占满剩余高度，内部独立滚动），对应 https://t.zsxq.com/RMwwV -->
     <MenuSection class="min-h-0 flex-1" />
   </view>
 </template>
 
 <script lang="ts" setup>
-import HomeBanner from './components/banner.vue'
 import MenuSection from './components/menu-section.vue'
-import UserHeader from './components/user-header.vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 defineOptions({

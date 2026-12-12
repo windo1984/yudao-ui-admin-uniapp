@@ -1,18 +1,28 @@
 <template>
-  <view v-if="tenantEnabled" class="input-item">
+  <view v-if="tenantEnabled" class="input-item tenant-picker">
     <wd-icon name="home" size="20px" color="#1890ff" />
-    <view class="ml-16rpx flex flex-1 items-center justify-between" @click="handleOpen">
-      <text class="text-28rpx text-[#333]">
-        {{ getWotPickerDisplay(tenantList, tenantId, { valueKey: 'id', labelKey: 'name', placeholder: '请选择租户' }) }}
+    <view
+      class="ml-16rpx flex flex-1 items-center justify-between"
+      @click="handleOpen"
+    >
+      <text class="flex-1 truncate text-28rpx text-[#333]">
+        {{ displayText }}
       </text>
+      <wd-icon name="arrow-down" size="16px" color="#999" />
     </view>
-    <wd-picker
-      v-model:visible="pickerVisible.tenantId"
-      :model-value="tenantPickerValue"
+    <wd-select-picker
+      ref="tenantPickerRef"
+      :model-value="tenantId ?? ''"
       :columns="tenantList"
-      label-key="name"
+      :loading="tenantLoading"
+      title="请选择租户"
+      type="radio"
       value-key="id"
-      @confirm="({ value }) => handleTenantConfirm(value[0])"
+      label-key="name"
+      filterable
+      root-portal
+      :show-confirm="false"
+      @confirm="({ value }) => handleTenantConfirm(value)"
     />
   </view>
 </template>
@@ -21,6 +31,7 @@
 import { isPositiveId, parseId } from '@/utils/id'
 
 import type { TenantVO } from '@/api/login'
+import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -42,7 +53,7 @@ const tenantEnabled = computed(
   () => import.meta.env.VITE_APP_TENANT_ENABLE === 'true',
 ) // 租户开关：通过环境变量控制
 const tenantList = ref<TenantVO[]>([]) // 租户列表数据
-const pickerVisible = ref<Record<string, boolean>>({})
+const tenantPickerRef = ref<SelectPickerInstance>() // 租户选择器引用
 const tenantLoading = ref(false) // 租户信息初始化状态
 
 const tenantId = computed(
@@ -52,7 +63,11 @@ const tenantId = computed(
       ?? import.meta.env.VITE_APP_DEFAULT_LOGIN_TENANT_ID)
     || undefined,
 ) // 当前选中的租户
-const tenantPickerValue = computed(() => tenantId.value !== undefined ? [tenantId.value] : []) // Wot Picker 使用数组值
+const displayText = computed(() => getWotPickerDisplay(tenantList.value, tenantId.value, {
+  valueKey: 'id',
+  labelKey: 'name',
+  placeholder: '请选择租户',
+})) // 下拉框展示文本
 
 /** 获取租户列表，并根据域名/appId 自动选中租户 */
 async function fetchTenantList() {
@@ -99,7 +114,7 @@ async function fetchTenantList() {
 /** 打开租户选择器 */
 function handleOpen() {
   if (!props.disabled) {
-    pickerVisible.value.tenantId = true
+    tenantPickerRef.value?.open()
   }
 }
 
@@ -173,4 +188,13 @@ defineExpose({ validate })
 
 <style lang="scss" scoped>
 @import '../styles/auth.scss';
+
+.tenant-picker {
+  :deep(.wd-select-picker) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
 </style>
